@@ -74,6 +74,12 @@
     .visit-image img{object-position:34% center}
     @media(max-width:980px){.hero-media:after{background:linear-gradient(180deg,var(--night),rgba(11,11,10,.06) 34%,rgba(11,11,10,.38))}}
     @media(max-width:650px){.hero-media img{object-position:50% center}}
+    .hero-hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+    .hero-heart{position:absolute;bottom:-24px;color:var(--ember);opacity:0;user-select:none;animation:floatHeart var(--dur,6s) ease-out infinite;animation-delay:var(--del,0s);left:var(--x,50%);font-size:var(--sz,18px);filter:drop-shadow(0 2px 6px rgba(255,46,67,.35))}
+    @keyframes floatHeart{0%{transform:translateY(0) translateX(0) scale(.6) rotate(-8deg);opacity:0}15%{opacity:.75}70%{opacity:.45}100%{transform:translateY(-72vh) translateX(var(--drift,20px)) scale(1.15) rotate(12deg);opacity:0}}
+    .hero h1 .type-cursor{display:inline-block;width:4px;height:.78em;background:var(--ember);margin-left:6px;vertical-align:baseline;animation:blinkCursor .65s steps(2,start) infinite}
+    @keyframes blinkCursor{0%,100%{opacity:1}50%{opacity:0}}
+    @media(prefers-reduced-motion:reduce){.hero-hearts{display:none}.hero h1 .type-cursor{display:none}}
   </style>
 </head>
 <body>
@@ -89,6 +95,7 @@
   <div class="mobile-panel" aria-hidden="true"><a href="#menu">Menu</a><a href="#deals">Deals</a><a href="#reviews">Why MFC</a><a href="#location">Contact</a></div>
   <main id="home">
     <section class="hero">
+      <div class="hero-hearts" aria-hidden="true"></div>
       <div class="hero-media" aria-hidden="true"><img src="assets/dil-hero.webp" alt="" fetchpriority="high"></div><div class="hero-noise" aria-hidden="true"></div><div class="hero-mark" aria-hidden="true">MFC</div>
       <div class="wrap hero-inner">
         <div class="hero-copy reveal"><div class="eyebrow">MFC Signature · Dil Wala Shami Burger</div><h1><span>Dil</span><span class="cut">Wala</span><span>Burger</span></h1><p class="hero-lead">Dil Wala Shami Burger, zinger, pizzas, shawarma aur combos — menu se chunein, apna order banayein, aur seedha MFC ko WhatsApp par bhej dein.</p><div class="hero-ctas"><a class="btn" href="#menu">Explore the menu <span>↓</span></a><a class="btn ghost" href="#deals">See the signatures</a></div></div>
@@ -175,6 +182,57 @@
     document.getElementById('menuSearch').addEventListener('input',function(e){query=e.target.value.trim().toLowerCase();renderMenu()});
     renderMenu();renderCart();requestAnimationFrame(function(){document.body.classList.add('page-ready')});
   })();
+  </script>
+  <script>
+    (function(){
+      if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      var h1=document.querySelector('.hero h1');
+      if(h1){
+        var spans=Array.prototype.slice.call(h1.querySelectorAll('span'));
+        var words=spans.map(function(s){return s.textContent});
+        spans.forEach(function(s){s.textContent=''});
+        var cursor=document.createElement('i');
+        cursor.className='type-cursor';
+        var wi=0,ci=0;
+        function typeNext(){
+          if(wi>=words.length){if(cursor.parentNode)cursor.parentNode.removeChild(cursor);return}
+          var s=spans[wi],w=words[wi];
+          if(!cursor.parentNode||cursor.parentNode!==s)s.appendChild(cursor);
+          if(ci<w.length){
+            s.insertBefore(document.createTextNode(w[ci]),cursor);
+            ci++;
+            setTimeout(typeNext,110);
+          }else{
+            wi++;ci=0;
+            setTimeout(typeNext,180);
+          }
+        }
+        setTimeout(typeNext,250);
+      }
+      var hc=document.querySelector('.hero-hearts');
+      if(hc){
+        var specs=[
+          {x:'12%',dur:'6.2s',del:'0s',sz:'15px',drift:'18px'},
+          {x:'22%',dur:'7.4s',del:'1.4s',sz:'20px',drift:'-16px'},
+          {x:'34%',dur:'5.8s',del:'2.8s',sz:'14px',drift:'22px'},
+          {x:'46%',dur:'6.9s',del:'0.7s',sz:'18px',drift:'-14px'},
+          {x:'64%',dur:'6.5s',del:'2.1s',sz:'16px',drift:'16px'},
+          {x:'78%',dur:'7.2s',del:'0.9s',sz:'22px',drift:'-20px'},
+          {x:'88%',dur:'6.0s',del:'3.3s',sz:'15px',drift:'14px'}
+        ];
+        specs.forEach(function(sp){
+          var el=document.createElement('span');
+          el.className='hero-heart';
+          el.textContent='♥';
+          el.style.setProperty('--x',sp.x);
+          el.style.setProperty('--dur',sp.dur);
+          el.style.setProperty('--del',sp.del);
+          el.style.setProperty('--sz',sp.sz);
+          el.style.setProperty('--drift',sp.drift);
+          hc.appendChild(el);
+        });
+      }
+    })();
   </script>
 </body>
 </html>
